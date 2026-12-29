@@ -4,6 +4,8 @@ import '../data.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/pebble.dart';
+import '../app_state.dart';
+import 'auth.dart';
 import 'prefs.dart';
 
 class WelcomeScreen extends StatefulWidget {
@@ -13,12 +15,9 @@ class WelcomeScreen extends StatefulWidget {
   State<WelcomeScreen> createState() => _WelcomeScreenState();
 }
 
-class _WelcomeScreenState extends State<WelcomeScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 10),
-  )..repeat();
+class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _breath = AnimationController(vsync: this, duration: const Duration(seconds: 10))
+    ..repeat();
 
   @override
   void dispose() {
@@ -30,9 +29,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   double _scale(double t) {
     final sec = t * 10;
     double ease(double p) => Curves.easeInOutSine.transform(p.clamp(0, 1));
-    return sec < 4
-        ? 0.62 + 0.38 * ease(sec / 4)
-        : 1 - 0.38 * ease((sec - 4) / 6);
+    return sec < 4 ? 0.62 + 0.38 * ease(sec / 4) : 1 - 0.38 * ease((sec - 4) / 6);
   }
 
   @override
@@ -63,12 +60,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           final s = still ? 0.86 : _scale(_breath.value);
                           return Transform.scale(
                             scale: s,
-                            child: Pebble(
-                              family: Family.moss,
-                              size: 250,
-                              turn: _breath.value * 0.6,
-                              rings: true,
-                            ),
+                            child: Pebble(family: Family.moss, size: 250, turn: _breath.value * 0.6, rings: true),
                           );
                         },
                       ),
@@ -84,19 +76,26 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 Text(
                   'Pick a session, follow the shape, feel your breath slow down.',
                   textAlign: TextAlign.center,
-                  style: body(
-                    16,
-                    color: TarnColors.offWhite.withValues(alpha: 0.72),
-                  ),
+                  style: body(16, color: TarnColors.offWhite.withValues(alpha: 0.72)),
                 ),
                 const SizedBox(height: 28),
                 PrimaryButton(
                   label: 'Get started',
                   light: true,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const PrefsScreen()),
-                  ),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrefsScreen())),
                 ),
+                if (AppScope.of(context).auth.available)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => const AuthScreen(onboarding: true, create: false))),
+                      child: Text(
+                        'I already have an account',
+                        style: body(15, weight: 500, color: TarnColors.offWhite),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

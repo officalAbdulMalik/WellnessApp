@@ -26,10 +26,7 @@ class Pebble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size.square(size),
-      painter: _PebblePainter(family, turn, rings, ring1, ring2),
-    );
+    return CustomPaint(size: Size.square(size), painter: _PebblePainter(family, turn, rings, ring1, ring2));
   }
 }
 
@@ -47,10 +44,7 @@ class _PebblePainter extends CustomPainter {
     final path = Path();
     for (var i = 0; i <= n; i++) {
       final a = i / n * 2 * math.pi;
-      final k =
-          1 +
-          0.045 * math.sin(2 * a + phase) +
-          0.03 * math.sin(3 * a - phase * 1.7 + 1.2);
+      final k = 1 + 0.045 * math.sin(2 * a + phase) + 0.03 * math.sin(3 * a - phase * 1.7 + 1.2);
       final p = c + Offset(math.cos(a), math.sin(a)) * (r * k);
       if (i == 0) {
         path.moveTo(p.dx, p.dy);
@@ -70,14 +64,8 @@ class _PebblePainter extends CustomPainter {
       final ring = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1;
-      canvas.drawPath(
-        _blob(c, r * 1.16 * ring1, turn + 0.6),
-        ring..color = family.card.withValues(alpha: 0.28),
-      );
-      canvas.drawPath(
-        _blob(c, r * 1.36 * ring2, turn + 1.4),
-        ring..color = family.card.withValues(alpha: 0.14),
-      );
+      canvas.drawPath(_blob(c, r * 1.16 * ring1, turn + 0.6), ring..color = family.card.withValues(alpha: 0.28));
+      canvas.drawPath(_blob(c, r * 1.36 * ring2, turn + 1.4), ring..color = family.card.withValues(alpha: 0.14));
     }
 
     final shape = _blob(c, r, turn);
@@ -106,10 +94,7 @@ class _PebblePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            family.deep.withValues(alpha: 0),
-            family.deep.withValues(alpha: 0.28),
-          ],
+          colors: [family.deep.withValues(alpha: 0), family.deep.withValues(alpha: 0.28)],
           stops: const [0.5, 1],
         ).createShader(rect),
     );
@@ -118,9 +103,5 @@ class _PebblePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PebblePainter old) =>
-      old.turn != turn ||
-      old.family != family ||
-      old.ring1 != ring1 ||
-      old.ring2 != ring2 ||
-      old.rings != rings;
+      old.turn != turn || old.family != family || old.ring1 != ring1 || old.ring2 != ring2 || old.rings != rings;
 }

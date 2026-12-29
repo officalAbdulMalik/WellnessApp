@@ -4,13 +4,7 @@ import '../theme.dart';
 
 /// The main filled button.
 class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.light = false,
-    this.icon,
-  });
+  const PrimaryButton({super.key, required this.label, required this.onPressed, this.light = false, this.icon});
 
   final String label;
   final VoidCallback? onPressed;
@@ -35,11 +29,8 @@ class PrimaryButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null) ...[
-              Icon(icon, size: 22),
-              const SizedBox(width: 8),
-            ],
-            Text(label),
+            if (icon != null) ...[Icon(icon, size: 22), const SizedBox(width: 8)],
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
           ],
         ),
       ),
@@ -49,12 +40,7 @@ class PrimaryButton extends StatelessWidget {
 
 /// A selectable chip used for categories and choices.
 class ChoiceChipPill extends StatelessWidget {
-  const ChoiceChipPill({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+  const ChoiceChipPill({super.key, required this.label, required this.selected, required this.onTap});
 
   final String label;
   final bool selected;
@@ -67,9 +53,7 @@ class ChoiceChipPill extends StatelessWidget {
       selected: selected,
       child: Material(
         color: selected ? TarnColors.text : TarnColors.surface,
-        shape: StadiumBorder(
-          side: BorderSide(color: selected ? TarnColors.text : TarnColors.line),
-        ),
+        shape: StadiumBorder(side: BorderSide(color: selected ? TarnColors.text : TarnColors.line)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
@@ -79,14 +63,7 @@ class ChoiceChipPill extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: Center(
                 widthFactor: 1,
-                child: Text(
-                  label,
-                  style: body(
-                    15,
-                    weight: 500,
-                    color: selected ? Colors.white : TarnColors.text,
-                  ),
-                ),
+                child: Text(label, style: body(15, weight: 500, color: selected ? Colors.white : TarnColors.text)),
               ),
             ),
           ),
@@ -119,20 +96,14 @@ class RoundIcon extends StatelessWidget {
       button: true,
       label: label,
       child: Material(
-        color: dark
-            ? Colors.white.withValues(alpha: 0.1)
-            : Colors.white.withValues(alpha: 0.85),
+        color: dark ? Colors.white.withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.85),
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: SizedBox.square(
             dimension: size,
-            child: Icon(
-              icon,
-              size: size * 0.5,
-              color: dark ? TarnColors.offWhite : TarnColors.text,
-            ),
+            child: Icon(icon, size: size * 0.5, color: dark ? TarnColors.offWhite : TarnColors.text),
           ),
         ),
       ),

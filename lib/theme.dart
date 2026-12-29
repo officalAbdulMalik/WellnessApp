@@ -15,31 +15,19 @@ abstract final class TarnColors {
 }
 
 /// Serif heading style (Fraunces).
-TextStyle heading(
-  double size, {
-  Color color = TarnColors.text,
-  double weight = 500,
-}) {
+TextStyle heading(double size, {Color color = TarnColors.text, double weight = 500}) {
   return TextStyle(
     fontFamily: 'Fraunces',
     fontSize: size,
     height: 1.12,
     letterSpacing: -0.3,
     color: color,
-    fontVariations: [
-      FontVariation('wght', weight),
-      const FontVariation('opsz', 72),
-    ],
+    fontVariations: [FontVariation('wght', weight), const FontVariation('opsz', 72)],
   );
 }
 
 /// Sans body style (Inter).
-TextStyle body(
-  double size, {
-  Color color = TarnColors.text,
-  double weight = 400,
-  double height = 1.4,
-}) {
+TextStyle body(double size, {Color color = TarnColors.text, double weight = 400, double height = 1.4}) {
   return TextStyle(
     fontFamily: 'Inter',
     fontSize: size,

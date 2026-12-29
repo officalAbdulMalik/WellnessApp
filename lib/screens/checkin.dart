@@ -5,6 +5,7 @@ import '../data.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/pebble.dart';
+import 'info.dart';
 
 const _feelings = ['Calmer', 'About the same', 'Not great'];
 
@@ -34,16 +35,9 @@ class _CheckInScreenState extends State<CheckInScreen> {
               const Spacer(),
               ExcludeSemantics(child: Pebble(family: s.family, size: 150)),
               const SizedBox(height: 20),
-              Text(
-                'How do you feel now?',
-                textAlign: TextAlign.center,
-                style: heading(30),
-              ),
+              Text('How do you feel now?', textAlign: TextAlign.center, style: heading(30)),
               const SizedBox(height: 6),
-              Text(
-                '${s.name} · ${s.minutes} min',
-                style: body(15, color: TarnColors.secondary),
-              ),
+              Text('${s.name} · ${s.minutes} min', style: body(15, color: TarnColors.secondary)),
               const SizedBox(height: 20),
               Wrap(
                 alignment: WrapAlignment.center,
@@ -51,11 +45,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                 runSpacing: 8,
                 children: [
                   for (final f in _feelings)
-                    ChoiceChipPill(
-                      label: f,
-                      selected: _feel == f,
-                      onTap: () => setState(() => _feel = f),
-                    ),
+                    ChoiceChipPill(label: f, selected: _feel == f, onTap: () => setState(() => _feel = f)),
                 ],
               ),
               if (_feel == 'Not great') ...[
@@ -64,6 +54,11 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   'Thank you for saying so. Tarn is not medical care. If you need more support, reach out to someone you trust.',
                   textAlign: TextAlign.center,
                   style: body(14, color: TarnColors.secondary),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InfoScreen(page: 'support'))),
+                  child: const Text('Support resources'),
                 ),
               ],
               const Spacer(),
@@ -84,8 +79,10 @@ class _CheckInScreenState extends State<CheckInScreen> {
               const SizedBox(height: 10),
               PrimaryButton(
                 label: 'Done',
-                onPressed: () =>
-                    Navigator.of(context).popUntil((r) => r.isFirst),
+                onPressed: () {
+                  if (_feel != null) app.recordCheckIn(s, _feel!);
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                },
               ),
             ],
           ),

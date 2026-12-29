@@ -4,23 +4,22 @@ import '../app_state.dart';
 import '../data.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'auth.dart';
 import 'home.dart';
 
-const lengthChoices = {
-  'any': 'Any length',
-  's': '5 min or less',
-  'm': '6 to 15 min',
-  'l': 'Over 15 min',
-};
+const lengthChoices = {'any': 'Any length', 's': '5 min or less', 'm': '6 to 15 min', 'l': 'Over 15 min'};
 
 class PrefsScreen extends StatelessWidget {
   const PrefsScreen({super.key});
 
   void _done(BuildContext context) {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
-      (_) => false,
-    );
+    final app = AppScope.of(context);
+    if (app.auth.available && app.account == null) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AuthScreen(onboarding: true)));
+    } else {
+      app.finishOnboarding();
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const HomeScreen()), (_) => false);
+    }
   }
 
   @override
@@ -43,14 +42,7 @@ class PrefsScreen extends StatelessWidget {
                           const Spacer(),
                           TextButton(
                             onPressed: () => _done(context),
-                            child: Text(
-                              'Skip',
-                              style: body(
-                                16,
-                                weight: 500,
-                                color: TarnColors.secondary,
-                              ),
-                            ),
+                            child: Text('Skip', style: body(16, weight: 500, color: TarnColors.secondary)),
                           ),
                         ],
                       ),
@@ -91,10 +83,7 @@ class PrefsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              PrimaryButton(
-                label: 'Show my sessions',
-                onPressed: () => _done(context),
-              ),
+              PrimaryButton(label: 'Show my sessions', onPressed: () => _done(context)),
             ],
           ),
         ),
@@ -104,11 +93,7 @@ class PrefsScreen extends StatelessWidget {
 }
 
 class _GoalRow extends StatelessWidget {
-  const _GoalRow({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+  const _GoalRow({required this.label, required this.selected, required this.onTap});
 
   final String label;
   final bool selected;
@@ -123,10 +108,7 @@ class _GoalRow extends StatelessWidget {
         color: TarnColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(
-            color: selected ? TarnColors.primary : TarnColors.line,
-            width: selected ? 2 : 1,
-          ),
+          side: BorderSide(color: selected ? TarnColors.primary : TarnColors.line, width: selected ? 2 : 1),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
@@ -139,11 +121,7 @@ class _GoalRow extends StatelessWidget {
                 AnimatedOpacity(
                   opacity: selected ? 1 : 0,
                   duration: const Duration(milliseconds: 150),
-                  child: const Icon(
-                    Icons.check_circle,
-                    color: TarnColors.primary,
-                    size: 24,
-                  ),
+                  child: const Icon(Icons.check_circle, color: TarnColors.primary, size: 24),
                 ),
               ],
             ),

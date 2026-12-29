@@ -7,6 +7,7 @@ import '../widgets/common.dart';
 import '../widgets/session_card.dart';
 import 'detail.dart';
 import 'player.dart';
+import 'settings.dart';
 import 'prefs.dart' show lengthChoices;
 
 /// The shell with the three-item bar: Sessions, Breathe, Saved.
@@ -21,8 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
 
   void _open(Session s) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => DetailScreen(session: s)));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => DetailScreen(session: s)));
   }
 
   @override
@@ -43,19 +43,14 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: _TabBar(
         tab: _tab,
         onTab: (i) => setState(() => _tab = i),
-        onBreathe: () =>
-            Navigator.of(context).push(playerRoute(app.quickBreath)),
+        onBreathe: () => Navigator.of(context).push(playerRoute(app.quickBreath)),
       ),
     );
   }
 }
 
 class _TabBar extends StatelessWidget {
-  const _TabBar({
-    required this.tab,
-    required this.onTab,
-    required this.onBreathe,
-  });
+  const _TabBar({required this.tab, required this.onTab, required this.onBreathe});
 
   final int tab;
   final ValueChanged<int> onTab;
@@ -75,13 +70,7 @@ class _TabBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: TarnColors.surface,
                 borderRadius: BorderRadius.circular(33),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x2617211C),
-                    blurRadius: 28,
-                    offset: Offset(0, 12),
-                  ),
-                ],
+                boxShadow: const [BoxShadow(color: Color(0x2617211C), blurRadius: 28, offset: Offset(0, 12))],
               ),
               child: Row(
                 children: [
@@ -112,9 +101,7 @@ class _TabBar extends StatelessWidget {
                 label: 'Breathe. Start a three minute breathing session',
                 child: Material(
                   color: TarnColors.primary,
-                  shape: const CircleBorder(
-                    side: BorderSide(color: TarnColors.background, width: 5),
-                  ),
+                  shape: const CircleBorder(side: BorderSide(color: TarnColors.background, width: 5)),
                   elevation: 6,
                   shadowColor: TarnColors.primary,
                   child: InkWell(
@@ -125,15 +112,8 @@ class _TabBar extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.air_rounded,
-                            color: Colors.white,
-                            size: 26,
-                          ),
-                          Text(
-                            'Breathe',
-                            style: body(11, weight: 600, color: Colors.white),
-                          ),
+                          const Icon(Icons.air_rounded, color: Colors.white, size: 26),
+                          Text('Breathe', style: body(11, weight: 600, color: Colors.white)),
                         ],
                       ),
                     ),
@@ -149,12 +129,7 @@ class _TabBar extends StatelessWidget {
 }
 
 class _TabItem extends StatelessWidget {
-  const _TabItem({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+  const _TabItem({required this.icon, required this.label, required this.selected, required this.onTap});
 
   final IconData icon;
   final String label;
@@ -199,6 +174,8 @@ class _SessionsTabState extends State<_SessionsTab> {
   String _category = 'All';
   String _query = '';
   bool _picked = false;
+  final Set<String> _moments = {};
+  String _guide = 'All';
   final _search = TextEditingController();
 
   @override
@@ -214,7 +191,98 @@ class _SessionsTabState extends State<_SessionsTab> {
       _category = 'All';
       _query = '';
       _picked = true;
+      _moments.clear();
+      _guide = 'All';
     });
+  }
+
+  void _openFilters(AppState app) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: TarnColors.background,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) {
+          void change(VoidCallback fn) {
+            setState(fn);
+            setSheet(() {});
+          }
+
+          Widget label(String text) => Padding(
+            padding: const EdgeInsets.only(top: 16, bottom: 8),
+            child: Text(text, style: body(14, weight: 600, color: TarnColors.secondary)),
+          );
+
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Filters', style: heading(26)),
+                  label('Moment'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final m in moments)
+                        ChoiceChipPill(
+                          label: m,
+                          selected: _moments.contains(m),
+                          onTap: () => change(() {
+                            if (!_moments.remove(m)) _moments.add(m);
+                          }),
+                        ),
+                    ],
+                  ),
+                  label('Length'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final e in lengthChoices.entries)
+                        ChoiceChipPill(
+                          label: e.value,
+                          selected: app.length == e.key,
+                          onTap: () => change(() => app.setLength(e.key)),
+                        ),
+                    ],
+                  ),
+                  label('Guide'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final g in const ['All', 'Voice', 'Sound only'])
+                        ChoiceChipPill(label: g, selected: _guide == g, onTap: () => change(() => _guide = g)),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      TextButton(
+                        onPressed: () => change(() {
+                          _moments.clear();
+                          _guide = 'All';
+                          app.setLength('any');
+                        }),
+                        child: const Text('Clear all'),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: PrimaryButton(label: 'Show sessions', onPressed: () => Navigator.of(context).pop()),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -223,13 +291,14 @@ class _SessionsTabState extends State<_SessionsTab> {
     // Start on the goal picked in onboarding until the person chooses a chip.
     final category = !_picked && app.goal != null ? app.goal! : _category;
     final q = _query.trim().toLowerCase();
+    final filterCount = _moments.length + (app.length != 'any' ? 1 : 0) + (_guide != 'All' ? 1 : 0);
     final list = sessions.where((s) {
       if (category != 'All' && s.category != category) return false;
       if (!fitsLength(s, app.length)) return false;
+      if (_guide != 'All' && s.guide != _guide) return false;
+      if (_moments.isNotEmpty && !s.moments.any(_moments.contains)) return false;
       if (q.isEmpty) return true;
-      return '${s.name} ${s.category} ${s.guide} ${s.moments.join(' ')}'
-          .toLowerCase()
-          .contains(q);
+      return '${s.name} ${s.category} ${s.guide} ${s.moments.join(' ')}'.toLowerCase().contains(q);
     }).toList();
 
     return CustomScrollView(
@@ -238,42 +307,80 @@ class _SessionsTabState extends State<_SessionsTab> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           sliver: SliverList.list(
             children: [
-              Text('Sessions', style: heading(34)),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _search,
-                onChanged: (v) => setState(() => _query = v),
-                textInputAction: TextInputAction.search,
-                style: body(16),
-                decoration: InputDecoration(
-                  hintText: 'Search sessions',
-                  hintStyle: body(16, color: TarnColors.secondary),
-                  prefixIcon: const Icon(
-                    Icons.search,
-                    color: TarnColors.secondary,
+              Row(
+                children: [
+                  Expanded(child: Text('Sessions', style: heading(34))),
+                  IconButton(
+                    tooltip: 'Settings',
+                    onPressed: () =>
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                    icon: const Icon(Icons.settings_outlined),
                   ),
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Clear search',
-                          icon: const Icon(Icons.close),
-                          onPressed: () {
-                            _search.clear();
-                            setState(() => _query = '');
-                          },
-                        ),
-                  filled: true,
-                  fillColor: TarnColors.surface,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: TarnColors.line),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: TarnColors.line),
+                ],
+              ),
+              if (app.syncProblem)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    'Not saved to your account yet. Check your connection.',
+                    style: body(13, color: const Color(0xFF9B2C1F)),
                   ),
                 ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _search,
+                      onChanged: (v) => setState(() => _query = v),
+                      textInputAction: TextInputAction.search,
+                      style: body(16),
+                      decoration: InputDecoration(
+                        hintText: 'Search sessions',
+                        hintStyle: body(16, color: TarnColors.secondary),
+                        prefixIcon: const Icon(Icons.search, color: TarnColors.secondary),
+                        suffixIcon: _query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Clear search',
+                                icon: const Icon(Icons.close),
+                                onPressed: () {
+                                  _search.clear();
+                                  setState(() => _query = '');
+                                },
+                              ),
+                        filled: true,
+                        fillColor: TarnColors.surface,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: const BorderSide(color: TarnColors.line),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: const BorderSide(color: TarnColors.line),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Badge(
+                    isLabelVisible: filterCount > 0,
+                    label: Text('$filterCount'),
+                    backgroundColor: TarnColors.primary,
+                    child: IconButton.outlined(
+                      tooltip: 'Filters',
+                      onPressed: () => _openFilters(app),
+                      icon: const Icon(Icons.tune),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(52, 52),
+                        backgroundColor: TarnColors.surface,
+                        side: const BorderSide(color: TarnColors.line),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -304,16 +411,11 @@ class _SessionsTabState extends State<_SessionsTab> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: InputChip(
-                  label: Text(
-                    lengthChoices[app.length]!,
-                    style: body(14, weight: 500),
-                  ),
+                  label: Text(lengthChoices[app.length]!, style: body(14, weight: 500)),
                   onDeleted: () => app.setLength('any'),
                   deleteButtonTooltipMessage: 'Remove length filter',
                   backgroundColor: TarnColors.surface,
-                  shape: const StadiumBorder(
-                    side: BorderSide(color: TarnColors.line),
-                  ),
+                  shape: const StadiumBorder(side: BorderSide(color: TarnColors.line)),
                 ),
               ),
             ),
@@ -334,10 +436,7 @@ class _SessionsTabState extends State<_SessionsTab> {
                     style: body(15, color: TarnColors.secondary),
                   ),
                   const SizedBox(height: 16),
-                  OutlinedButton(
-                    onPressed: () => _clear(app),
-                    child: const Text('Clear filters'),
-                  ),
+                  OutlinedButton(onPressed: () => _clear(app), child: const Text('Clear filters')),
                 ],
               ),
             ),
@@ -353,10 +452,7 @@ class _SessionsTabState extends State<_SessionsTab> {
                 childAspectRatio: 0.76,
               ),
               itemCount: list.length,
-              itemBuilder: (_, i) => SessionCard(
-                session: list[i],
-                onOpen: () => widget.onOpen(list[i]),
-              ),
+              itemBuilder: (_, i) => SessionCard(session: list[i], onOpen: () => widget.onOpen(list[i])),
             ),
           ),
       ],
@@ -388,11 +484,7 @@ class _SavedTab extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
-                    Icons.favorite_border,
-                    size: 40,
-                    color: TarnColors.secondary,
-                  ),
+                  const Icon(Icons.favorite_border, size: 40, color: TarnColors.secondary),
                   const SizedBox(height: 12),
                   Text('Nothing saved yet', style: heading(24)),
                   const SizedBox(height: 8),
@@ -402,10 +494,7 @@ class _SavedTab extends StatelessWidget {
                     style: body(15, color: TarnColors.secondary),
                   ),
                   const SizedBox(height: 16),
-                  OutlinedButton(
-                    onPressed: onBrowse,
-                    child: const Text('Browse sessions'),
-                  ),
+                  OutlinedButton(onPressed: onBrowse, child: const Text('Browse sessions')),
                 ],
               ),
             ),
@@ -421,8 +510,7 @@ class _SavedTab extends StatelessWidget {
                 childAspectRatio: 0.76,
               ),
               itemCount: list.length,
-              itemBuilder: (_, i) =>
-                  SessionCard(session: list[i], onOpen: () => onOpen(list[i])),
+              itemBuilder: (_, i) => SessionCard(session: list[i], onOpen: () => onOpen(list[i])),
             ),
           ),
       ],

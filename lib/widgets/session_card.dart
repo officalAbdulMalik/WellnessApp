@@ -19,8 +19,7 @@ class SessionCard extends StatelessWidget {
     final saved = app.isSaved(s);
     return Semantics(
       button: true,
-      label:
-          '${s.name}, ${s.minutes} minutes, ${s.guide}${locked ? ', locked' : ''}',
+      label: '${s.name}, ${s.minutes} minutes, ${s.guide}${locked ? ', locked' : ''}',
       child: Material(
         color: s.family.card,
         borderRadius: BorderRadius.circular(26),
@@ -45,9 +44,7 @@ class SessionCard extends StatelessWidget {
                 right: 0,
                 top: 6,
                 bottom: 58,
-                child: ExcludeSemantics(
-                  child: Image.asset(s.art, fit: BoxFit.contain),
-                ),
+                child: ExcludeSemantics(child: Image.asset(s.art, fit: BoxFit.contain)),
               ),
               Positioned(
                 top: 4,
@@ -72,11 +69,7 @@ class SessionCard extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(99),
                     ),
-                    child: const Icon(
-                      Icons.lock_outline,
-                      size: 15,
-                      color: TarnColors.text,
-                    ),
+                    child: const Icon(Icons.lock_outline, size: 15, color: TarnColors.text),
                   ),
                 ),
               Positioned(
@@ -86,12 +79,7 @@ class SessionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      s.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: heading(19),
-                    ),
+                    Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: heading(19)),
                     const SizedBox(height: 2),
                     Text(
                       '${s.minutes} min · ${s.guide}',

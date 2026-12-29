@@ -4,12 +4,7 @@ import 'data.dart';
 
 /// Where the guide shape is at a moment in a session.
 class BreathFrame {
-  const BreathFrame(
-    this.scale, {
-    this.word = '',
-    this.count = '',
-    this.progress = 0,
-  });
+  const BreathFrame(this.scale, {this.word = '', this.count = '', this.progress = 0});
 
   /// 0.62 at rest, 1.0 at a full breath.
   final double scale;
@@ -39,12 +34,7 @@ BreathFrame breathAt(Session session, double t) {
         'Out' => 1 - 0.38 * _ease(p),
         _ => held,
       };
-      return BreathFrame(
-        scale,
-        word: step.word,
-        count: '${math.max(1, (step.seconds - left).ceil())}',
-        progress: p,
-      );
+      return BreathFrame(scale, word: step.word, count: '${math.max(1, (step.seconds - left).ceil())}', progress: p);
     }
     left -= step.seconds;
     if (step.word == 'In') held = 1;

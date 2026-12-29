@@ -8,30 +8,10 @@ class Family {
   final Color mid;
   final Color deep;
 
-  static const mist = Family(
-    Color(0xFFC5DAE6),
-    Color(0xFFE8F2F7),
-    Color(0xFF8FB5CB),
-    Color(0xFF3E6C87),
-  );
-  static const clay = Family(
-    Color(0xFFEBC7B0),
-    Color(0xFFFCE8DA),
-    Color(0xFFDBA07C),
-    Color(0xFFA65A38),
-  );
-  static const moss = Family(
-    Color(0xFFC3D3B0),
-    Color(0xFFEBF1DF),
-    Color(0xFF9DB583),
-    Color(0xFF4C6A39),
-  );
-  static const lilac = Family(
-    Color(0xFFD3CBE6),
-    Color(0xFFF0EBF8),
-    Color(0xFFAEA1D4),
-    Color(0xFF66579B),
-  );
+  static const mist = Family(Color(0xFFC5DAE6), Color(0xFFE8F2F7), Color(0xFF8FB5CB), Color(0xFF3E6C87));
+  static const clay = Family(Color(0xFFEBC7B0), Color(0xFFFCE8DA), Color(0xFFDBA07C), Color(0xFFA65A38));
+  static const moss = Family(Color(0xFFC3D3B0), Color(0xFFEBF1DF), Color(0xFF9DB583), Color(0xFF4C6A39));
+  static const lilac = Family(Color(0xFFD3CBE6), Color(0xFFF0EBF8), Color(0xFFAEA1D4), Color(0xFF66579B));
 }
 
 /// A step in a breathing pattern, for example In for 4 seconds.
@@ -70,13 +50,10 @@ class Session {
 
   String get art => 'assets/art/a${(id + 1).toString().padLeft(2, '0')}.webp';
 
-  String get patternLabel => pattern == null
-      ? ''
-      : pattern!.map((p) => '${p.word} ${p.seconds}').join(' · ');
+  String get patternLabel => pattern == null ? '' : pattern!.map((p) => '${p.word} ${p.seconds}').join(' · ');
 
   /// Seconds in one full breath cycle, or 0 when there is no pattern.
-  int get cycle =>
-      pattern == null ? 0 : pattern!.fold(0, (a, p) => a + p.seconds);
+  int get cycle => pattern == null ? 0 : pattern!.fold(0, (a, p) => a + p.seconds);
 
   /// Total length in seconds, rounded to whole breath cycles.
   int get duration {
@@ -88,6 +65,7 @@ class Session {
 }
 
 const categories = ['All', 'Breathe', 'Calm', 'Sleep', 'Focus', 'Body'];
+const moments = ['Morning', 'Work break', 'Commute', 'Evening', 'In bed'];
 const goals = ['Calm', 'Sleep', 'Focus', 'Breathe'];
 
 const sessions = <Session>[
@@ -100,17 +78,8 @@ const sessions = <Session>[
     guide: 'Sound only',
     free: true,
     family: Family.mist,
-    pattern: [
-      BreathStep('In', 4),
-      BreathStep('Hold', 4),
-      BreathStep('Out', 4),
-      BreathStep('Hold', 4),
-    ],
-    steps: [
-      'Breathe in as the shape grows.',
-      'Hold while it is still.',
-      'Breathe out as it shrinks.',
-    ],
+    pattern: [BreathStep('In', 4), BreathStep('Hold', 4), BreathStep('Out', 4), BreathStep('Hold', 4)],
+    steps: ['Breathe in as the shape grows.', 'Hold while it is still.', 'Breathe out as it shrinks.'],
     tip: 'Skip the holds if they feel uncomfortable.',
   ),
   Session(
@@ -123,11 +92,7 @@ const sessions = <Session>[
     free: true,
     family: Family.clay,
     pattern: [BreathStep('In', 4), BreathStep('Out', 6)],
-    steps: [
-      'Breathe in through your nose.',
-      'Let the out-breath be longer.',
-      'Drop your shoulders.',
-    ],
+    steps: ['Breathe in through your nose.', 'Let the out-breath be longer.', 'Drop your shoulders.'],
     tip: 'Never use this while driving.',
   ),
   Session(
@@ -140,11 +105,7 @@ const sessions = <Session>[
     free: false,
     family: Family.moss,
     pattern: [BreathStep('In', 4), BreathStep('Hold', 2), BreathStep('Out', 6)],
-    steps: [
-      'Rest a hand on your belly.',
-      'Feel it rise and pause.',
-      'Let it fall slowly.',
-    ],
+    steps: ['Rest a hand on your belly.', 'Feel it rise and pause.', 'Let it fall slowly.'],
     tip: 'Breathe normally if you feel dizzy.',
   ),
   Session(
@@ -156,11 +117,7 @@ const sessions = <Session>[
     guide: 'Voice',
     free: true,
     family: Family.lilac,
-    steps: [
-      'Sit and feel your feet on the floor.',
-      'Notice three sounds.',
-      'Rest with your breath.',
-    ],
+    steps: ['Sit and feel your feet on the floor.', 'Notice three sounds.', 'Rest with your breath.'],
     tip: 'Keep your eyes open if you prefer.',
   ),
   Session(
@@ -172,11 +129,7 @@ const sessions = <Session>[
     guide: 'Voice',
     free: false,
     family: Family.mist,
-    steps: [
-      'Notice what you feel.',
-      'Give it a simple name.',
-      'Let it be there without fixing it.',
-    ],
+    steps: ['Notice what you feel.', 'Give it a simple name.', 'Let it be there without fixing it.'],
     tip: 'Stop at any time if it feels like too much.',
   ),
   Session(
@@ -188,11 +141,7 @@ const sessions = <Session>[
     guide: 'Voice',
     free: true,
     family: Family.clay,
-    steps: [
-      'Notice a thought.',
-      'Picture it moving by.',
-      'Come back to your breath.',
-    ],
+    steps: ['Notice a thought.', 'Picture it moving by.', 'Come back to your breath.'],
     tip: 'Use this as a passenger, never as the driver.',
   ),
   Session(
@@ -204,11 +153,7 @@ const sessions = <Session>[
     guide: 'Voice',
     free: true,
     family: Family.moss,
-    steps: [
-      'Lie down and unclench your jaw.',
-      'Let your hands go heavy.',
-      'Follow a slow breath.',
-    ],
+    steps: ['Lie down and unclench your jaw.', 'Let your hands go heavy.', 'Follow a slow breath.'],
     tip: 'Dim the screen and place the phone face down.',
   ),
   Session(
@@ -220,11 +165,7 @@ const sessions = <Session>[
     guide: 'Sound only',
     free: true,
     family: Family.lilac,
-    steps: [
-      'Get comfortable.',
-      'Set the volume low.',
-      'Let the sound fade behind you.',
-    ],
+    steps: ['Get comfortable.', 'Set the volume low.', 'Let the sound fade behind you.'],
     tip: 'Put the phone on a table, not under your pillow.',
   ),
   Session(
@@ -236,11 +177,7 @@ const sessions = <Session>[
     guide: 'Voice',
     free: false,
     family: Family.mist,
-    steps: [
-      'Picture a quiet staircase.',
-      'Take one step with each breath.',
-      'Rest at the bottom.',
-    ],
+    steps: ['Picture a quiet staircase.', 'Take one step with each breath.', 'Rest at the bottom.'],
     tip: 'It is fine to fall asleep before the end.',
   ),
   Session(
@@ -252,11 +189,7 @@ const sessions = <Session>[
     guide: 'Voice',
     free: true,
     family: Family.clay,
-    steps: [
-      'Choose one task.',
-      'Take three slow breaths.',
-      'Picture the first small step.',
-    ],
+    steps: ['Choose one task.', 'Take three slow breaths.', 'Picture the first small step.'],
     tip: 'Close other apps before you begin.',
   ),
   Session(
@@ -268,11 +201,7 @@ const sessions = <Session>[
     guide: 'Sound only',
     free: false,
     family: Family.moss,
-    steps: [
-      'Clear a small space.',
-      'Start the sound.',
-      'Work on one thing until it ends.',
-    ],
+    steps: ['Clear a small space.', 'Start the sound.', 'Work on one thing until it ends.'],
     tip: 'Headphones help in a noisy room.',
   ),
   Session(
@@ -284,11 +213,7 @@ const sessions = <Session>[
     guide: 'Voice',
     free: false,
     family: Family.lilac,
-    steps: [
-      'Start at your forehead.',
-      'Move slowly down your body.',
-      'Soften each place you notice.',
-    ],
+    steps: ['Start at your forehead.', 'Move slowly down your body.', 'Soften each place you notice.'],
     tip: 'Lie on your back or sit, whichever is easier.',
   ),
 ];

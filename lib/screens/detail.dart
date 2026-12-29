@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../data.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'paywall.dart';
 import 'player.dart';
 
 class DetailScreen extends StatelessWidget {
@@ -32,9 +33,7 @@ class DetailScreen extends StatelessWidget {
                       end: Alignment.bottomCenter,
                       colors: [s.family.high, s.family.card],
                     ),
-                    borderRadius: const BorderRadius.vertical(
-                      bottom: Radius.circular(36),
-                    ),
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
                   ),
                   child: SafeArea(
                     bottom: false,
@@ -44,9 +43,7 @@ class DetailScreen extends StatelessWidget {
                           top: 40,
                           child: Hero(
                             tag: 'art-${s.id}',
-                            child: ExcludeSemantics(
-                              child: Image.asset(s.art, fit: BoxFit.contain),
-                            ),
+                            child: ExcludeSemantics(child: Image.asset(s.art, fit: BoxFit.contain)),
                           ),
                         ),
                         Positioned(
@@ -62,9 +59,7 @@ class DetailScreen extends StatelessWidget {
                           top: 8,
                           right: 16,
                           child: RoundIcon(
-                            icon: saved
-                                ? Icons.favorite
-                                : Icons.favorite_border,
+                            icon: saved ? Icons.favorite : Icons.favorite_border,
                             label: saved ? 'Remove from Saved' : 'Save',
                             onTap: () => app.toggleSaved(s),
                           ),
@@ -80,11 +75,7 @@ class DetailScreen extends StatelessWidget {
                     children: [
                       Text(
                         s.category.toUpperCase(),
-                        style: body(
-                          12,
-                          weight: 600,
-                          color: s.family.deep,
-                        ).copyWith(letterSpacing: 1.2),
+                        style: body(12, weight: 600, color: s.family.deep).copyWith(letterSpacing: 1.2),
                       ),
                       const SizedBox(height: 6),
                       Text(s.name, style: heading(34)),
@@ -101,18 +92,12 @@ class DetailScreen extends StatelessWidget {
                           children: [
                             for (final p in s.pattern!)
                               Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 9,
-                                ),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                                 decoration: BoxDecoration(
                                   color: s.family.high,
                                   borderRadius: BorderRadius.circular(14),
                                 ),
-                                child: Text(
-                                  '${p.word} ${p.seconds}',
-                                  style: body(14, weight: 600),
-                                ),
+                                child: Text('${p.word} ${p.seconds}', style: body(14, weight: 600)),
                               ),
                           ],
                         ),
@@ -130,14 +115,8 @@ class DetailScreen extends StatelessWidget {
                                 width: 26,
                                 height: 26,
                                 alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: s.family.card,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Text(
-                                  '${i + 1}',
-                                  style: body(13, weight: 600),
-                                ),
+                                decoration: BoxDecoration(color: s.family.card, shape: BoxShape.circle),
+                                child: Text('${i + 1}', style: body(13, weight: 600)),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -160,17 +139,10 @@ class DetailScreen extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(
-                              Icons.info_outline,
-                              size: 20,
-                              color: TarnColors.secondary,
-                            ),
+                            const Icon(Icons.info_outline, size: 20, color: TarnColors.secondary),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
-                                s.tip,
-                                style: body(14, color: TarnColors.secondary),
-                              ),
+                              child: Text(s.tip, style: body(14, color: TarnColors.secondary)),
                             ),
                           ],
                         ),
@@ -189,15 +161,7 @@ class DetailScreen extends StatelessWidget {
               icon: locked ? Icons.lock_outline : Icons.play_arrow_rounded,
               onPressed: () {
                 if (locked) {
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'This session is locked. The paywall screen is not built yet.',
-                        ),
-                      ),
-                    );
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => PaywallScreen(session: s)));
                 } else {
                   Navigator.of(context).push(playerRoute(s));
                 }
